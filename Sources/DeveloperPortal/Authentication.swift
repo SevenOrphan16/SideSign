@@ -317,14 +317,23 @@ public extension DeveloperPortal {
         request.httpMethod = "POST"
         request.httpBody = plistData
 
-        let headers: [String: String] = [
-            "Content-Type": "text/x-xml-plist",
-            "X-MMe-Client-Info": anisetteData.clientInfo,
-            "Accept": "*/*",
-            "User-Agent": h.grandSlam.userAgent,
-            "Connection": "close"
-        ]
-        headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        var headers: [String: String] = [
+    "Content-Type": "text/x-xml-plist",
+    "X-MMe-Client-Info": anisetteData.clientInfo,
+    "Accept": "*/*",
+    "User-Agent": h.grandSlam.userAgent,
+    "Connection": "close"
+]
+
+if !h.grandSlam.clientBundleID.isEmpty {
+    headers["X-Apple-I-Client-Bundle-Id"] = h.grandSlam.clientBundleID
+}
+
+if !h.grandSlam.clientAppName.isEmpty {
+    headers["X-Apple-Client-App-Name"] = h.grandSlam.clientAppName
+}
+
+headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
 
         if let allHeaders = request.allHTTPHeaderFields {
             verboseLog("[SideSign] sendAuthenticationRequest HTTP headers: \(prettyJSONString(from: sanitizeHeadersForLogging(allHeaders)))")
